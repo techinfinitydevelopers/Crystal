@@ -1,5 +1,23 @@
 # Build Log
 
+## 2026-12-01 — Blog card images were not clickable
+
+Client report: clicking a blog card's picture did nothing; only "Read More"
+opened the post.
+
+The card's photo sat in a plain `<div class="ph">`, never a link — on
+Blog.html's listing cards and Article.html's "related articles" cards (both
+the fallback and the CMS-upgraded render paths). Changed the wrapper to
+`<a class="ph" href="...">` (same `blogHref()` as Read More) with
+`display:block` added to `.tst-card .ph` so the existing aspect-ratio/
+overflow styling carries over unchanged — only the tag name changed.
+
+Caught mid-fix that the actual served blog post pages are generated from
+Article.html by `apply_seo` (see [[project-seo-dashboard]]), so editing the
+template alone did nothing until re-baked — a local `apply_seo` run (and the
+deploy's own) picks it up. Verified by clicking through to a real post on
+both localhost and crystalcook.com. Commit `4a775aa`.
+
 ## 2026-11-27 — "Knowledge Centre" renamed to "Blog" in the menus
 Request: the header menu item "Knowledge Centre" should read "Blog".
 - Link text changed in the header, phone menu and footer on all 67 pages (203 links) plus `home-v3-src/shell-donor.html` and `v3_main.html` (so a Home rebuild keeps it). URL stays `/Blog`.
