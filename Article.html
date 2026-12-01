@@ -185,7 +185,7 @@
   @media (max-width: 860px) { .tst-track { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .tst-track { grid-template-columns: 1fr; } }
   .tst-card:hover { transform: translateY(-8px); box-shadow: 0 26px 50px -30px rgba(0,0,0,0.35); }
-  .tst-card .ph { aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
+  .tst-card .ph { display: block; aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
   .tst-card .ph image-slot { width: 100%; height: 100%; }
   .tst-card .tag { align-self: flex-start; background: var(--grad-red); color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; padding: 6px 13px; border-radius: 100px; margin-bottom: 13px; }
   .tst-card .q { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 21px; line-height: 1.06; margin-bottom: 10px; }
@@ -836,7 +836,7 @@ h1, h2 { overflow-wrap: break-word; }
       const r = ARTICLES[s];
       return `
       <article class="tst-card">
-        <div class="ph"><image-slot id="rel-${i}" src="${r.img}" placeholder="Photo" fit="cover"></image-slot></div>
+        <a class="ph" href="${blogHref(s)}" aria-label="${r.title}"><image-slot id="rel-${i}" src="${r.img}" placeholder="Photo" fit="cover"></image-slot></a>
         <span class="tag">${r.tag}</span>
         <h3 class="q">${r.title}</h3>
         <div class="date">${r.date}</div>
@@ -879,7 +879,7 @@ h1, h2 { overflow-wrap: break-word; }
           document.getElementById("relatedTrack").innerHTML = others.map(function (r, i) {
             return `
             <article class="tst-card">
-              <div class="ph"><image-slot id="rel-${i}" src="${r.featured_image || ""}" placeholder="Photo" fit="cover"></image-slot></div>
+              <a class="ph" href="${blogHref(r.slug)}" aria-label="${r.title}"><image-slot id="rel-${i}" src="${r.featured_image || ""}" placeholder="Photo" fit="cover"></image-slot></a>
               <span class="tag">${(r.category && r.category.name) || ""}</span>
               <h3 class="q">${r.title}</h3>
               <div class="date">${fmtDate(r.published_at)}</div>
