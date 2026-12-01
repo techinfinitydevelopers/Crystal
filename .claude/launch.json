@@ -18,7 +18,7 @@
         "serve",
         "-l",
         "3456",
-        "crystal"
+        "."
       ],
       "port": 3456
     },
@@ -42,6 +42,29 @@
       ],
       "port": 4599,
       "autoPort": false
+    },
+    {
+      "name": "crystal-dashboard-local",
+      "runtimeExecutable": "C:/Users/prasa/AppData/Local/Python/bin/python.exe",
+      "runtimeArgs": [
+        "crystal/backend/manage.py",
+        "runserver",
+        "8000"
+      ],
+      "port": 8000,
+      "env": {
+        "DEBUG": "True"
+      }
+    },
+    {
+      "name": "crystal-site-local",
+      "runtimeExecutable": "C:/Users/prasa/AppData/Local/Python/bin/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4599"
+      ],
+      "port": 4599
     }
   ]
 }

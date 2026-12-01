@@ -3,6 +3,8 @@
   "directoryListing": false,
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
+    { "source": "/blog/:slug([^./]+)", "destination": "/blog/:slug.html" },
+    { "source": "/products/:slug([^./]+)", "destination": "/products/:slug.html" },
     { "source": "/:page([^./]+)", "destination": "/:page.html" }
   ]
 }
