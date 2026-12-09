@@ -15,7 +15,8 @@ class BlogListSerializer(serializers.ModelSerializer):
         model = Blog
         fields = [
             'id', 'title', 'slug', 'excerpt', 'featured_image',
-            'author', 'category', 'is_published', 'published_at',
+            'author', 'category', 'is_published', 'published_at', 'views',
+            'popular_position',
         ]
 
 

@@ -23,8 +23,12 @@
     return slug ? "/products/" + slug : "Product.html?p=" + encodeURIComponent(id);
   };
 
+  /* Every published post has a page of its own at /blog/<slug> -- the dashboard
+     writes it as soon as the post is saved -- so a link to a post is always
+     that address, never Article.html?id=<slug>. (BLOG_URLS above still lists
+     the posts that have a page, for anything that wants to check.) */
   window.blogHref = function (slug) {
     slug = String(slug == null ? "" : slug);
-    return posts[slug] ? "/blog/" + slug : "Article.html?id=" + encodeURIComponent(slug);
+    return "/blog/" + encodeURIComponent(slug);
   };
 })();

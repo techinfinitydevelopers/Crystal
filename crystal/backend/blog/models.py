@@ -31,6 +31,19 @@ class Blog(models.Model):
     published_at = models.DateTimeField(null=True, blank=True)
     meta_title = models.CharField(max_length=300, blank=True)
     meta_description = models.CharField(max_length=500, blank=True)
+    # Bumped by BlogDetailView each time the post is opened on the site; the
+    # "Most Popular" box beside the blog ranks on it.
+    views = models.PositiveIntegerField(default=0, editable=False)
+    # Picked by hand in the dashboard. The blog pages show the posts that hold
+    # a position (1 = top) in their "Most Popular" box; with none picked they
+    # fall back to the most-read posts. Four places, one post per place.
+    POPULAR_SLOTS = 4
+    popular_position = models.PositiveSmallIntegerField(
+        'Most Popular position', null=True, blank=True, unique=True,
+        choices=[(i, 'Position %d%s' % (i, ' (top)' if i == 1 else '')) for i in range(1, POPULAR_SLOTS + 1)],
+        error_messages={'unique': 'Another post already holds this position. Clear it on that post first, or pick a free position.'},
+        help_text='Leave empty for a post that should not be in the Most Popular box.',
+    )
 
     class Meta:
         ordering = ['-published_at']

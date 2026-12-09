@@ -81,7 +81,9 @@ class WebsiteMessageSerializer(serializers.Serializer):
     """The Contact and Request-a-quote forms."""
     kind = serializers.ChoiceField(choices=['contact', 'quote'])
     name = serializers.CharField(min_length=2, max_length=200)
-    email = serializers.EmailField()
+    # Optional for a 'contact' message: the site-wide chat box asks for a phone
+    # number instead. A quote request still needs an email to be answered.
+    email = serializers.EmailField(required=False, allow_blank=True, default='')
     phone = serializers.CharField(required=False, allow_blank=True, default='', max_length=30)
     company = serializers.CharField(required=False, allow_blank=True, default='', max_length=200)
     subject = serializers.CharField(required=False, allow_blank=True, default='', max_length=200)
@@ -94,6 +96,24 @@ class WebsiteMessageSerializer(serializers.Serializer):
         if value and not re.match(r'^[\d\s\+\(\)\-]{7,20}$', value):
             raise serializers.ValidationError('Invalid phone number format.')
         return value
+
+    def validate(self, data):
+        # Every message needs some way to reach the sender back.
+        if not data.get('email') and not data.get('phone'):
+            raise serializers.ValidationError({'phone': 'Please give a phone number or an email.'})
+        # The site-wide chat box has no email field, so its phone number must be a
+        # real 10-digit Indian mobile (an optional +91 / 91 / 0 in front).
+        if data.get('subject') == 'Chat enquiry':
+            digits = re.sub(r'\D', '', data.get('phone', ''))
+            if len(digits) == 12 and digits.startswith('91'):
+                digits = digits[2:]
+            elif len(digits) == 11 and digits.startswith('0'):
+                digits = digits[1:]
+            if not re.fullmatch(r'[6-9]\d{9}', digits) or len(set(digits)) == 1:
+                raise serializers.ValidationError({'phone': 'Enter a valid 10-digit mobile number.'})
+        if data['kind'] == 'quote' and not data.get('email'):
+            raise serializers.ValidationError({'email': 'This field is required.'})
+        return data
 
     def create(self, data):
         from .models import WebsiteMessage

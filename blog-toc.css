@@ -1,0 +1,113 @@
+/* ==========================================================================
+   ARTICLE PAGE: layout + TABLE OF CONTENTS  (Article.html and every baked /blog/<slug> page)
+   --------------------------------------------------------------------------
+   Left: hero photo + article text.  Right: "Table of Contents", built by
+   blog-toc.js from the article's own headings. On desktop it stays in view
+   while the reader scrolls and the section being read is highlighted. Below
+   1025px it moves to the top of the article as a small expandable menu.
+   With fewer than two headings there is nothing to list: the column is
+   dropped and the article is centred.
+
+   Colours, radius and type come from the page's own :root tokens (--red,
+   --ink, --line, --r ...), so the card follows the site theme.
+   ========================================================================== */
+
+/* The photo is centred above; this block starts under it and uses the full page width
+   (no side padding beyond the page's own). */
+.art-layout { display: flex; flex-direction: column; margin-inline: auto; }
+.art-main { min-width: 0; }
+.art-aside { order: -1; margin-bottom: 22px; }
+.art-aside[hidden] { display: none; }
+
+.art-layout .prose { margin: 0 !important; max-width: none !important; }
+
+/* no headings -> no list: keep the article a comfortable reading width */
+.art-layout.no-toc .art-main { width: 100%; max-width: 920px; margin-inline: auto; }
+
+/* headings land below the fixed header when jumped to */
+.prose h2, .prose h3 { scroll-margin-top: 132px; }
+
+/* ---------- desktop: text + sticky contents side by side ---------- */
+@media (min-width: 1025px) {
+  .art-layout:not(.no-toc) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: clamp(32px, 4vw, 56px);
+    align-items: start;
+  }
+  .art-aside {
+    order: 0; margin: 0;
+    position: sticky;
+    /* the fixed header is the red support bar (38px) + the nav pill */
+    top: 118px;
+  }
+}
+
+/* ---------- the card ---------- */
+.toc {
+  background: var(--white, #fff);
+  border: 1.5px solid var(--line, rgba(26,24,22,.13));
+  border-radius: var(--r, 20px);
+  overflow: hidden;
+  box-shadow: 0 22px 44px -34px rgba(15,15,15,.45);
+  font-family: var(--body, "Inter", sans-serif);
+  color: var(--ink, #1A1A1A);
+}
+.toc-head {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  padding: 13px 18px; margin: 0;
+  border: 0; border-bottom: 1.5px solid var(--line, rgba(26,24,22,.13));
+  background: linear-gradient(180deg, rgba(237,51,56,.075), rgba(237,51,56,.02));
+  font: inherit; color: inherit; text-align: left; cursor: default;
+}
+.toc-ico {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--grad-red, linear-gradient(135deg,#ED3338,#c0282c)); color: #fff;
+  box-shadow: 0 8px 16px -8px rgba(237,51,56,.8);
+}
+.toc-ico svg { width: 17px; height: 17px; display: block; }
+.toc-title { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+.toc-chev { display: none; margin-left: auto; width: 18px; height: 18px; transition: transform .25s; }
+
+.toc-list { list-style: none; margin: 0; padding: 8px 8px 10px; }
+.toc-list li { margin: 0; }
+.toc-list a {
+  display: block;
+  padding: 9px 12px 9px 14px;
+  border-radius: 10px;
+  font-size: 13.5px; line-height: 1.38; font-weight: 500;
+  color: var(--muted, #5f5f5f);
+  box-shadow: inset 3px 0 0 transparent;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.toc-list a:hover { color: var(--red, #ED3338); background: rgba(237,51,56,.05); }
+.toc-list a.on {
+  color: var(--red, #ED3338); font-weight: 700;
+  background: rgba(237,51,56,.08);
+  box-shadow: inset 3px 0 0 var(--red, #ED3338);
+}
+/* sub-headings (h3) sit a little to the right */
+.toc-list a.sub { padding-left: 28px; font-size: 13px; }
+
+/* Safety net for a very long list: it must never run past the screen while
+   it is stuck. A normal article (up to about 10 headings) never reaches it. */
+@media (min-width: 1025px) {
+  .toc { max-height: calc(100vh - 140px); display: flex; flex-direction: column; }
+  .toc-list { overflow-y: auto; scrollbar-width: thin; }
+}
+
+/* ---------- tablet / phone: small expandable menu above the article ---------- */
+@media (max-width: 1024px) {
+  .toc-head { cursor: pointer; border-bottom-color: transparent; padding: 11px 16px; }
+  .toc-ico { width: 28px; height: 28px; }
+  .toc-chev { display: block; }
+  .toc.open .toc-head { border-bottom-color: var(--line, rgba(26,24,22,.13)); }
+  .toc.open .toc-chev { transform: rotate(180deg); }
+  .toc:not(.open) .toc-list { display: none; }
+  .toc-list a { padding: 11px 12px 11px 14px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-chev, .toc-list a { transition: none; }
+}

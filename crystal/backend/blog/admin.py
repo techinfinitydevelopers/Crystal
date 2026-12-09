@@ -75,12 +75,12 @@ def _body_image_upload(request):
 @admin.register(Blog)
 class BlogAdmin(admin.ModelAdmin):
     form = BlogForm
-    list_display = ['thumb', 'title_cell', 'category', 'author', 'status', 'published_at']
+    list_display = ['thumb', 'title_cell', 'category', 'author', 'status', 'popular', 'published_at']
     list_display_links = ['thumb', 'title_cell']
     search_fields = ['title', 'slug', 'author', 'excerpt', 'content']
-    list_filter = ['is_published', 'category', 'published_at']
+    list_filter = ['is_published', 'popular_position', 'category', 'published_at']
     prepopulated_fields = {'slug': ('title',)}
-    readonly_fields = ['preview', 'live_link']
+    readonly_fields = ['preview', 'live_link', 'views']
     fieldsets = (
         ('The post', {
             'fields': ('title', 'slug', 'category', 'author', 'excerpt'),
@@ -100,6 +100,15 @@ class BlogAdmin(admin.ModelAdmin):
             'description': 'The date fills itself in the first time you publish. '
                            'Until then the post is invisible to the website, '
                            'which only ever asks for published ones.',
+        }),
+        ('Most Popular box', {
+            'fields': ('popular_position', 'views'),
+            'description': 'The blog pages have a "Most Popular" box beside the posts. '
+                           'Give up to 4 posts a position (1 = top); each position can '
+                           'be held by one post at a time. Only published posts are '
+                           'shown. If no post has a position, the box lists the '
+                           'most-read posts instead. "Views" counts readers who opened '
+                           'the article on the website.',
         }),
         ('Search engines', {
             'classes': ('collapse',),
@@ -148,6 +157,12 @@ class BlogAdmin(admin.ModelAdmin):
         if obj.is_published:
             return mark_safe('<span class="bl-pill bl-pill--live">Published</span>')
         return mark_safe('<span class="bl-pill">Draft</span>')
+
+    @admin.display(description='Most Popular', ordering='popular_position')
+    def popular(self, obj):
+        if not obj.popular_position:
+            return mark_safe('<span class="bl-muted">&mdash;</span>')
+        return format_html('<span class="bl-pill bl-pill--live">#{}</span>', obj.popular_position)
 
     @admin.display(description='Picture now in use')
     def preview(self, obj):

@@ -84,7 +84,7 @@ class WebsiteMessage(models.Model):
 
     kind = models.CharField(max_length=20, choices=KIND_CHOICES)
     full_name = models.CharField(max_length=200)
-    email = models.EmailField()
+    email = models.EmailField(blank=True, help_text='Optional for the chat box, which asks for a phone number instead.')
     phone = models.CharField(max_length=30, blank=True)
     company_name = models.CharField(max_length=200, blank=True)
     subject = models.CharField(max_length=200, blank=True, help_text='Contact: topic. Quote: enquiry type.')

@@ -1,0 +1,290 @@
+/* ==========================================================================
+   BLOG SIDEBAR  (Blog.html + Article.html)
+   --------------------------------------------------------------------------
+   Right-hand column beside the blog grid / article text, holding two cards:
+     1. "Free Enquiry" form        2. "Most Popular" (ranked by reader views)
+   The whole column is position:sticky on desktop so it stays in view while
+   the reader scrolls. Below 1025px it drops under the content, un-stuck, so
+   it never covers the reading area on tablets and phones.
+
+   Markup is built by blog-enquiry.js into <aside data-enq-aside>. Colours,
+   radius and type come from the page's own :root tokens (--red, --ink, --line,
+   --r ...), so the cards follow the site theme.
+   ========================================================================== */
+
+.enq-layout { display: block; }
+.enq-main { min-width: 0; }
+.enq-aside { margin-top: clamp(28px, 5vw, 44px); display: grid; gap: 16px; align-content: start; }
+/* the part of the column that stays in view on desktop (form + Most Popular) */
+.enq-stick { display: grid; gap: 16px; align-content: start; }
+
+/* ---------- two-column layout, desktop only ---------- */
+@media (min-width: 1025px) {
+  .enq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 336px;
+    gap: clamp(26px, 3vw, 46px);
+    align-items: start;
+  }
+  /* the column is as tall as the grid row, so .enq-stick has room to travel */
+  .enq-aside { margin-top: 0; align-self: stretch; }
+  .enq-stick {
+    position: sticky;
+    /* the fixed header is the red support bar (38px) + the nav pill */
+    top: 118px;
+    /* No overflow / own scrollbar on purpose: the page's main scroll is the
+       only scroll. The stuck part is kept short enough to fit instead (see
+       the height tiers at the bottom of this file). */
+  }
+  /* desktop shows the topic card in the column, not the chips above the grid */
+  .enq-chips { display: none !important; }
+  .enq-topics-bar:not(:has(.enq-filter:not([hidden]))) { display: none; }
+  .enq-topics-bar { margin-bottom: 18px; }
+
+  /* the grid sits in a narrower column now: two cards across, not three */
+  .enq-layout > .enq-main > .tst-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* "From the blog" heading row: stop it where the blog grid stops, so the
+     lead text on the right ends above the second card column, not above the
+     sidebar. (336px column + the same gap the layout grid uses.) */
+  #articles > .sec-head { padding-right: calc(336px + clamp(26px, 3vw, 46px)); }
+
+  /* article text: the page script sizes it to the hero photo; the column
+     decides the width here instead */
+  .enq-layout .prose { max-width: none !important; margin: 0; }
+}
+
+/* ---------- shared card shell ---------- */
+.enq-card, .enq-pop, .enq-topics {
+  background: var(--white, #fff);
+  border: 1.5px solid var(--line, rgba(26,24,22,.13));
+  border-radius: var(--r, 20px);
+  overflow: hidden;
+  box-shadow: 0 22px 44px -34px rgba(15,15,15,.45);
+  font-family: var(--body, "Inter", sans-serif);
+  color: var(--ink, #1A1A1A);
+}
+.enq-head {
+  display: flex; align-items: center; gap: 11px;
+  padding: 13px 18px;
+  border-bottom: 1.5px solid var(--line, rgba(26,24,22,.13));
+  background: linear-gradient(180deg, rgba(237,51,56,.075), rgba(237,51,56,.02));
+}
+.enq-ico {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--grad-red, linear-gradient(135deg,#ED3338,#c0282c)); color: #fff;
+  box-shadow: 0 8px 16px -8px rgba(237,51,56,.8);
+}
+.enq-ico svg { width: 18px; height: 18px; display: block; }
+.enq-head-t { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+
+/* ---------- enquiry card ---------- */
+.enq-body { padding: 16px 18px 0; }
+.enq-title {
+  margin: 0;
+  font-family: var(--head, "Inter", sans-serif);
+  font-weight: 700; font-size: 19px; line-height: 1.2; letter-spacing: -.02em;
+}
+.enq-title em {
+  font-style: normal;
+  background: var(--grad-red, linear-gradient(135deg,#ED3338,#c0282c));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.enq-sub { margin: 6px 0 0; font-size: 13px; line-height: 1.45; font-weight: 500; color: var(--muted, #5f5f5f); }
+
+.enq-form { padding: 14px 18px 18px; display: grid; gap: 9px; }
+.enq-field { display: grid; gap: 4px; min-width: 0; }
+.enq-field label {
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted, #5f5f5f);
+}
+.enq-field label i { font-style: normal; color: var(--red, #ED3338); }
+.enq-field input,
+.enq-field select {
+  width: 100%;
+  font: 500 14px/1.2 var(--body, "Inter", sans-serif);
+  color: var(--ink, #1A1A1A);
+  background: var(--cream, #ededed);
+  border: 1.5px solid transparent;
+  border-radius: 11px;
+  padding: 10px 13px;
+  outline: none;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+  -webkit-appearance: none; appearance: none;
+}
+.enq-field select {
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231A1A1A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat; background-position: right 13px center;
+  cursor: pointer;
+}
+.enq-field input::placeholder { color: #8a8a8a; font-weight: 500; }
+.enq-field input:hover, .enq-field select:hover { background-color: #e4e4e4; }
+.enq-field input:focus, .enq-field select:focus {
+  background-color: #fff;
+  border-color: var(--red, #ED3338);
+  box-shadow: 0 0 0 4px rgba(237,51,56,.12);
+}
+.enq-field.err input, .enq-field.err select { border-color: var(--red, #ED3338); background-color: #fff4f4; }
+.enq-field .enq-msg { display: none; font-size: 12px; font-weight: 600; color: var(--red-deep, #c0282c); }
+.enq-field.err .enq-msg { display: block; }
+
+.enq-submit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; margin-top: 3px;
+  font: 700 14.5px/1 var(--body, "Inter", sans-serif);
+  color: #fff;
+  background: var(--grad-red, linear-gradient(135deg,#ED3338,#c0282c));
+  border: none; border-radius: 100px;
+  padding: 14px 22px;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(237,51,56,.85);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, opacity .2s;
+}
+.enq-submit .arr { transition: transform .25s; }
+.enq-submit:hover { transform: translateY(-2px); box-shadow: 0 18px 30px -14px rgba(237,51,56,.9); }
+.enq-submit:hover .arr { transform: translate(3px, -2px); }
+.enq-submit:focus-visible { outline: 3px solid rgba(237,51,56,.35); outline-offset: 3px; }
+.enq-submit[disabled] { opacity: .7; cursor: progress; transform: none; }
+.enq-error { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--red-deep, #c0282c); }
+.enq-error:empty { display: none; }
+
+/* success state */
+.enq-done { display: none; padding: 28px 22px 26px; text-align: center; }
+.enq-card.sent .enq-body,
+.enq-card.sent .enq-form { display: none; }
+.enq-card.sent .enq-done { display: block; }
+.enq-tick {
+  width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--grad-red, linear-gradient(135deg,#ED3338,#c0282c)); color: #fff;
+  box-shadow: 0 16px 30px -14px rgba(237,51,56,.85);
+}
+.enq-tick svg { width: 27px; height: 27px; }
+.enq-tick path { stroke-dasharray: 26; stroke-dashoffset: 26; }
+.enq-card.sent .enq-tick { animation: enq-pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
+.enq-card.sent .enq-tick path { animation: enq-draw .5s .25s ease forwards; }
+@keyframes enq-pop  { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes enq-draw { to { stroke-dashoffset: 0; } }
+.enq-done h3 { font-family: var(--head, "Inter", sans-serif); font-weight: 700; font-size: 20px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 8px; }
+.enq-done p { font-size: 14px; line-height: 1.55; color: var(--muted, #5f5f5f); margin: 0 auto 16px; max-width: 28ch; }
+.enq-again {
+  font: 700 13.5px/1 var(--body, "Inter", sans-serif);
+  color: var(--ink, #1A1A1A); background: transparent;
+  border: 1.5px solid var(--ink, #1A1A1A); border-radius: 100px;
+  padding: 11px 20px; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.enq-again:hover { background: var(--ink, #1A1A1A); color: #fff; }
+
+/* ---------- most popular ---------- */
+.enq-pop-list { list-style: none; margin: 0; padding: 4px 0; counter-reset: none; }
+.enq-pop-list li + li { border-top: 1px solid var(--line, rgba(26,24,22,.13)); }
+.enq-pop-list a {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 9px 18px;
+  transition: background .2s;
+}
+.enq-pop-list a:hover { background: rgba(237,51,56,.05); }
+.enq-rank {
+  width: 28px; height: 28px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 13px;
+  color: var(--red, #ED3338); background: rgba(237,51,56,.1);
+  transition: background .2s, color .2s;
+}
+.enq-pop-list li:first-child .enq-rank { background: var(--grad-red, linear-gradient(135deg,#ED3338,#c0282c)); color: #fff; }
+.enq-pop-list a:hover .enq-rank { background: var(--red, #ED3338); color: #fff; }
+.enq-pop-t {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-weight: 600; font-size: 13.5px; line-height: 1.32; letter-spacing: -.005em;
+  color: var(--ink, #1A1A1A); transition: color .2s;
+}
+.enq-pop-list a:hover .enq-pop-t { color: var(--red, #ED3338); }
+.enq-pop-m { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted, #5f5f5f); }
+.enq-pop-m b { color: var(--red, #ED3338); font-weight: 700; }
+
+/* shimmer while the list loads */
+.enq-sk .enq-rank { background: #ececec; color: transparent; }
+.enq-sk .enq-pop-t, .enq-sk .enq-pop-m { border-radius: 6px; background: linear-gradient(90deg,#ececec 25%,#f6f6f6 50%,#ececec 75%); background-size: 200% 100%; animation: enq-shimmer 1.3s linear infinite; color: transparent; }
+.enq-sk .enq-pop-t { height: 14px; }
+.enq-sk .enq-pop-m { height: 10px; width: 55%; }
+@keyframes enq-shimmer { to { background-position: -200% 0; } }
+
+/* The column is sticky, so both cards must fit the screen: the shorter the
+   window, the fewer popular posts are listed (about 70px each). */
+@media (min-width: 1025px) and (max-height: 1000px) { .enq-pop-list li:nth-child(n+5) { display: none; } }
+@media (min-width: 1025px) and (max-height: 930px)  { .enq-pop-list li:nth-child(n+4) { display: none; } }
+@media (min-width: 1025px) and (max-height: 860px)  { .enq-pop-list li:nth-child(n+3) { display: none; } }
+@media (min-width: 1025px) and (max-height: 790px)  { .enq-pop-list li:nth-child(n+2) { display: none; } }
+/* a very short window cannot hold the stuck column at all: let it scroll away
+   with the page rather than clip it */
+@media (min-width: 1025px) and (max-height: 690px)  { .enq-stick { position: static; } }
+
+/* ---------- browse by topic (Blog.html) ---------- */
+.enq-topic-list { list-style: none; margin: 0; padding: 6px 0; }
+.enq-topic-list li + li { border-top: 1px solid rgba(26,24,22,.07); }
+.enq-topic-list a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 18px;
+  font-size: 14px; font-weight: 500; color: var(--ink, #1A1A1A);
+  transition: background .2s, color .2s;
+}
+.enq-topic-list a:hover { background: rgba(237,51,56,.05); color: var(--red, #ED3338); }
+.enq-topic-list a.on {
+  background: rgba(237,51,56,.08); color: var(--red, #ED3338); font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--red, #ED3338);
+}
+.enq-count {
+  min-width: 26px; padding: 3px 9px; border-radius: 100px; text-align: center;
+  font-size: 11.5px; font-weight: 700; line-height: 1.3;
+  color: var(--muted, #5f5f5f); background: rgba(26,24,22,.06);
+  transition: background .2s, color .2s;
+}
+.enq-topic-list a:hover .enq-count, .enq-topic-list a.on .enq-count { background: var(--red, #ED3338); color: #fff; }
+.enq-topic-list .enq-sk a { pointer-events: none; }
+.enq-topic-list .enq-sk .enq-pop-t { display: block; width: 60%; }
+
+/* chips above the articles (tablet / phone) + the "Showing X" line (all sizes) */
+.enq-topics-bar { margin: 0 0 22px; }
+.enq-topics-bar:not(:has(.enq-chips a)):not(:has(.enq-filter:not([hidden]))) { display: none; }
+.enq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.enq-chips a {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 100px;
+  font: 600 13px/1 var(--body, "Inter", sans-serif); color: var(--ink, #1A1A1A);
+  background: var(--white, #fff); border: 1.5px solid var(--line, rgba(26,24,22,.13));
+  transition: border-color .2s, color .2s, background .2s;
+}
+.enq-chips a span { font-size: 11.5px; font-weight: 700; color: var(--muted, #5f5f5f); }
+.enq-chips a:hover { border-color: var(--red, #ED3338); color: var(--red, #ED3338); }
+.enq-chips a.on { background: var(--red, #ED3338); border-color: var(--red, #ED3338); color: #fff; }
+.enq-chips a.on span { color: rgba(255,255,255,.85); }
+.enq-filter { margin: 14px 0 0; font-size: 14px; color: var(--muted, #5f5f5f); }
+.enq-filter[hidden] { display: none; }
+.enq-filter b { color: var(--ink, #1A1A1A); }
+.enq-filter a { margin-left: 8px; font-weight: 700; color: var(--red, #ED3338); text-decoration: underline; text-underline-offset: 3px; }
+.enq-chips + .enq-filter { margin-top: 14px; }
+.enq-empty { grid-column: 1 / -1; margin: 0; padding: 36px 24px; text-align: center; border: 1.5px dashed var(--line, rgba(26,24,22,.2)); border-radius: var(--r, 20px); color: var(--muted, #5f5f5f); font-size: 15px; }
+.enq-empty a { margin-left: 6px; font-weight: 700; color: var(--red, #ED3338); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- tablet / phone: cards sit below the content ---------- */
+@media (max-width: 1024px) {
+  .enq-card, .enq-pop, .enq-topics { max-width: 720px; width: 100%; margin-inline: auto; }
+  .enq-topics { display: none; } /* the chips above the articles do this job here */
+}
+@media (min-width: 561px) and (max-width: 1024px) {
+  .enq-form { grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .enq-form .enq-wide, .enq-form .enq-submit, .enq-form .enq-error { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  /* iOS zooms into inputs under 16px */
+  .enq-field input, .enq-field select { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enq-submit, .enq-submit .arr { transition: none; }
+  .enq-sk .enq-pop-t, .enq-sk .enq-pop-m { animation: none; }
+  .enq-card.sent .enq-tick, .enq-card.sent .enq-tick path { animation: none; stroke-dashoffset: 0; }
+}

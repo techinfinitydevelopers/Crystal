@@ -161,6 +161,13 @@ server {
     }
     location = /index { return 301 /\$is_args\$args; }
 
+    # One address per page: /Page.html -> /Page, /blog/x.html -> /blog/x, /blog/x/ -> /blog/x.
+    # (Same rules as deploy/clean-urls.sh, which applies them to an existing server.)
+    if (\$request_uri ~* "^/(?!index\.html|404\.html|static/|media/|admin/|api/|dashboard/)([^?]+)\.html(\?.*)?\$") {
+        return 301 /\$1\$is_args\$args;
+    }
+    rewrite ^/(blog|products)/([^/]+)/\$ /\$1/\$2 permanent;
+
     location / { try_files \$uri \$uri/ \$uri.html =404; }
 }
 EOF
