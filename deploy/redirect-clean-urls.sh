@@ -9,9 +9,11 @@
 # Product.html and Article.html are deliberately left alone: they are the
 # shared templates that forward an old ?p=<id> / ?id=<slug> link to the real
 # page, and redirecting them away would break every such link still out
-# there. index.html gets its own rule, to "/" rather than "/index". Every
-# generated product (/products/<slug>.html) and blog (/blog/<slug>.html) page
-# is already served only at its clean address -- nothing to add there.
+# there. index.html already has its own redirect to "/" (an earlier, careful
+# one that avoids looping with the `index index.html;` directive -- left
+# alone here). Every generated product (/products/<slug>.html) and blog
+# (/blog/<slug>.html) page is already served only at its clean address --
+# nothing to add there.
 #
 # Safe to run more than once. Backs up the config, tests it, and puts the
 # backup back if nginx rejects the result. Needs no deploy first: these are
@@ -30,7 +32,6 @@ PAGES='About|Contact|Career|Enquiry|Quote|Privacy|Terms|Blog|Catalogue|Brands|Br
 
 cat > "$SNIP" <<EOF
 # .html -> clean URL, 301. One address per page. (deploy/redirect-clean-urls.sh)
-location = /index.html { return 301 /; }
 location ~ ^/($PAGES)\.html\$ { return 301 /\$1; }
 EOF
 
