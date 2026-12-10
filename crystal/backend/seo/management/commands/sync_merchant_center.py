@@ -22,14 +22,31 @@ import json
 import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.test import Client
 from google.auth.transport.requests import Request as GoogleAuthRequest
 from google.oauth2 import service_account
 
+from products.models import Product
+from products.serializers import site_product_entries
 from seo import defaults
 from seo.models import ProductPage
 
 SCOPES = ['https://www.googleapis.com/auth/content']
+
+
+def _catalogue_entries():
+    """Same data SiteCatalogueView serves, built directly (no HTTP round
+    trip) so this works regardless of ALLOWED_HOSTS."""
+    products = (
+        Product.objects.filter(is_active=True)
+        .select_related('brand', 'category__parent')
+        .prefetch_related('images', 'variants', 'specifications',
+                          'marketplace_links__marketplace')
+        .order_by('id')
+    )
+    entries = []
+    for product in products:
+        entries.extend(site_product_entries(product))
+    return entries
 
 
 def _credentials():
@@ -84,8 +101,7 @@ class Command(BaseCommand):
                             help='Print what would be sent; send nothing.')
 
     def handle(self, *args, **opts):
-        data = json.loads(Client().get('/api/products/site.json/').content)
-        entries = data['products']
+        entries = _catalogue_entries()
         if opts['sku']:
             entries = [e for e in entries if e['sku'].upper() == opts['sku'].upper()]
         entries = [e for e in entries if e.get('mrp')]
