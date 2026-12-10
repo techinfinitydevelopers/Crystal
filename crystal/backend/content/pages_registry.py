@@ -97,6 +97,7 @@ PAGES_REGISTRY = [
         ('Pressure-Cooker.html', 'Pressure Cooker'),
         ('Cooktop.html', 'Cooktop'),
         ('Lunch-Box.html', 'Lunch Box'),
+        ('Gifting.html', 'Gifting'),
     ]),
 ]
 

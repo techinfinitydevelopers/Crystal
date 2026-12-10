@@ -624,7 +624,11 @@ def write_robots(report):
     # Product.html and Article.html are deliberately NOT blocked. They are
     # templates that forward an old ?p= / ?id= link to the real page; they carry
     # noindex, and blocking them from crawling would stop Google seeing either.
+    # /api/blog/ is allowed despite the broader /api/ block below: the blog list
+    # and the dashboard's 19 directly-added products still fetch from it, and the
+    # Allow line, being more specific, wins over Disallow regardless of order.
     lines = ['User-agent: *', 'Allow: /', '',
+             'Allow: /api/blog/',
              'Disallow: /admin/', 'Disallow: /api/', 'Disallow: /dashboard/',
              'Disallow: /Enquiry']
     extra = (st.robots_extra or '').strip()
@@ -632,6 +636,82 @@ def write_robots(report):
         lines += ['', extra]
     lines += ['', 'Sitemap: %s' % abs_url(st, '/sitemap.xml'), '']
     report.count(write(Path(root) / 'robots.txt', '\n'.join(lines)))
+
+
+# ---------------------------------------------------------------------------
+# Crawlable product/post links
+# ---------------------------------------------------------------------------
+# A category page's own script already scopes itself with these two constants
+# (FIXED_CAT/FIXED_SUB -- see e.g. Cookware-Tripro.html) before filtering
+# products.json client-side. Reading them back out means this never needs its
+# own copy of which page is which category: the page's own JS stays the one
+# source of truth. A page with neither (All-Products.html) gets every product.
+_FIXED_CAT_RE = re.compile(r'\bFIXED_CAT\s*=\s*"([^"]*)"')
+_FIXED_SUB_RE = re.compile(r'\bFIXED_SUB\s*=\s*"([^"]*)"')
+GRID_A, GRID_B = '<!-- seo:products-start -->', '<!-- seo:products-end -->'
+_GRID_RE = re.compile(re.escape(GRID_A) + r'.*?' + re.escape(GRID_B), re.S)
+BLOG_LIST_A, BLOG_LIST_B = '<!-- seo:blog-list-start -->', '<!-- seo:blog-list-end -->'
+_BLOG_LIST_RE = re.compile(re.escape(BLOG_LIST_A) + r'.*?' + re.escape(BLOG_LIST_B), re.S)
+
+
+def _page_scope(source):
+    m_cat = _FIXED_CAT_RE.search(source)
+    m_sub = _FIXED_SUB_RE.search(source)
+    return (m_cat.group(1) if m_cat else None), (m_sub.group(1) if m_sub else None)
+
+
+def _product_link(e, row):
+    name = esc(e.get('name') or '')
+    img = esc(e.get('hero') or '')
+    return ('<a href="/products/%s">'
+            '<img src="%s" alt="%s" loading="lazy" width="48" height="48" style="width:48px;height:48px;object-fit:cover">'
+            '<span>%s</span></a>') % (esc(row.slug), img, name, name)
+
+
+def bake_category_products(report, entries, pages):
+    """Fills the <!-- seo:products-start/end --> markers already sitting inside
+    each category page's #grid div (put there once, by hand) with the real
+    product links -- so "View Page Source" shows them before #grid's own script
+    overwrites it with the fancier card markup on load. Does nothing to a page
+    that was never given the markers."""
+    root = site_root()
+    if not root:
+        return
+    for name in page_files(root):
+        path = Path(root) / name
+        source = read(path)
+        if GRID_A not in source:
+            continue
+        cat, sub = _page_scope(source)
+        scoped = [e for e in entries
+                  if (not cat or e.get('category') == cat) and (not sub or e.get('subcategory') == sub)]
+        links = ''.join(_product_link(e, pages[e['id']]) for e in scoped if e['id'] in pages)
+        block = GRID_A + links + GRID_B
+        out = _GRID_RE.sub(lambda _m: block, source, count=1)
+        report.count(write(path, out))
+
+
+def bake_blog_list(report, root=None):
+    """Same idea as bake_category_products, for Blog.html's own #tstTrack."""
+    root = root or site_root()
+    if not root:
+        return
+    path = Path(root) / 'Blog.html'
+    if not path.is_file():
+        return
+    source = read(path)
+    if BLOG_LIST_A not in source:
+        return
+    from .blog import all_posts
+    posts = [p for p in all_posts(root).values() if not p.get('noindex')]
+    posts.sort(key=lambda p: p.get('when') or datetime.min.replace(tzinfo=dt_timezone.utc), reverse=True)
+    links = ''.join(
+        '<a href="/blog/%s"><img src="%s" alt="%s" loading="lazy" width="48" height="48" style="width:48px;height:48px;object-fit:cover"><span>%s</span></a>'
+        % (esc(p['slug']), esc(p.get('img') or ''), esc(p['title']), esc(p['title']))
+        for p in posts)
+    block = BLOG_LIST_A + links + BLOG_LIST_B
+    out = _BLOG_LIST_RE.sub(lambda _m: block, source, count=1)
+    report.count(write(path, out))
 
 
 # ---------------------------------------------------------------------------
@@ -656,11 +736,13 @@ def bake_all(include_products=True, include_blog=True):
     with _LOCK:
         seed_pages(root)
         bake_static(report)
+        entries = catalogue_entries(root)
         pages = {}
         if include_products:
-            pages = bake_products(report)
+            pages = bake_products(report, entries)
         else:
             pages = {p.entry_id: p for p in ProductPage.objects.all()}
+        bake_category_products(report, entries, pages)
         blog_urls = []
         try:
             from .blog import bake_blog
@@ -670,6 +752,7 @@ def bake_all(include_products=True, include_blog=True):
             blog_urls = bake_blog(report, write_pages=include_blog)
         except ImportError:
             blog_urls = []
+        bake_blog_list(report, root)
         bake_redirects(report, live_url_set(pages, blog_urls))
         write_product_urls(pages, blog_urls, report)
         write_sitemap(pages, blog_urls, report)
