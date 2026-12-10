@@ -66,6 +66,18 @@ if _pa_host and _pa_host not in ALLOWED_HOSTS:
 PUBLIC_SITE_URL = env('PUBLIC_SITE_URL',
                       default='https://crystal-cook-production.up.railway.app')
 
+# Google Merchant Center — seo.management.commands.sync_merchant_center pushes
+# products here via the Merchant API. Always the real public domain, regardless
+# of PUBLIC_SITE_URL above (which is often localhost in dev): Google needs a
+# real, fetchable link and image for every product it lists.
+MERCHANT_SITE_URL = env('MERCHANT_SITE_URL', default='https://crystalcook.com')
+GOOGLE_MERCHANT_ACCOUNT_ID = env('GOOGLE_MERCHANT_ACCOUNT_ID', default='5835519597')
+GOOGLE_MERCHANT_DATASOURCE = env(
+    'GOOGLE_MERCHANT_DATASOURCE',
+    default='accounts/5835519597/dataSources/10799584771')
+GOOGLE_MERCHANT_KEY_PATH = env(
+    'GOOGLE_MERCHANT_KEY_PATH', default=str(BASE_DIR / 'merchant-center-key.json'))
+
 CSRF_TRUSTED_ORIGINS = [
     'http://localhost:3456',
     'http://127.0.0.1:3456',

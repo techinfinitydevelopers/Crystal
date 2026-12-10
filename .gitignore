@@ -8,6 +8,10 @@ crystal/backend/.env
 .env
 *.sqlite3
 
+# Google service account key for the Merchant Center API sync - a credential,
+# never committed
+crystal/backend/merchant-center-key.json
+
 # local data-merge backups/scratch scripts
 product-data/*.backup*
 
