@@ -1,5 +1,32 @@
 # Build Log
 
+## 2026-12-10 — Google Merchant Center API integration + a price-wipe bug it caught
+
+Built end-to-end: GCP project `crystal-merchant-center`, Merchant API enabled,
+a dedicated service account (`crystal-merchant-sync@...`), registered as a
+Merchant Center developer and granted Admin, key deployed to both machines
+(gitignored, never committed). New `manage.py sync_merchant_center` pushes
+every priced, active catalogue entry (same shape as `/api/products/site.json/`)
+to the account's existing API-input data source via `productInputs:insert`.
+
+**Bug this surfaced:** the bulk SEO-worksheet price import (457 products,
+earlier today) set `Product.price` directly without touching
+`overridden_fields`. `sync_catalogue` — which every deploy runs — resets any
+field not listed there back to whatever `product-data/products.json` says.
+Every deploy since the price import (Clarity tag, Bing tag, blog-card fix,
+favicon, this Merchant Center feature itself) silently wiped prices back
+down to the ~94 that happened to already match the committed file. Only
+noticed because the Merchant Center sync reported 94 products instead of
+the expected 457.
+
+Fixed by re-applying all 457 prices from the (still-correct) local DB and
+additionally stamping `overridden_fields += ['mrp']` on each — confirmed by
+literally running `sync_catalogue` again and checking the price survived.
+**Lesson:** any direct `Product.price = ...; save()` from a script needs the
+same `overridden_fields` stamp the admin form gives it, or the very next
+deploy erases it. Same shape as [[reference_seo_deploy_db_gotcha]], different
+mechanism (`sync_catalogue`'s file-wins default, not `apply_seo`'s DB-wins).
+
 ## 2026-12-01 — Blog card images were not clickable
 
 Client report: clicking a blog card's picture did nothing; only "Read More"
