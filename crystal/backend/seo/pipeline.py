@@ -641,23 +641,48 @@ def write_robots(report):
 # ---------------------------------------------------------------------------
 # Crawlable product/post links
 # ---------------------------------------------------------------------------
-# A category page's own script already scopes itself with these two constants
-# (FIXED_CAT/FIXED_SUB -- see e.g. Cookware-Tripro.html) before filtering
-# products.json client-side. Reading them back out means this never needs its
-# own copy of which page is which category: the page's own JS stays the one
-# source of truth. A page with neither (All-Products.html) gets every product.
+# A category page's own script already scopes itself before filtering
+# products.json client-side -- reading its own constants back out means this
+# never needs its own copy of which page is which category, the page's own JS
+# stays the one source of truth. Not every page spells that the same way
+# (FIXED_CAT/FIXED_SUB on Cookware/Kitchenware's family, PAGE_CAT/PAGE_SUB on
+# Cleaning-Aid/Electric-Appliances', LOCK_CAT with no sub on the one-off
+# standalones, a literal p.category === "..." on Cooktop/Lunch-Box), so each
+# is tried in turn. A page with none of them (All-Products.html) gets every
+# product. Gifting.html is its own feature entirely -- its #grid div is dead
+# markup the page's own JS never touches, so it always gets nothing.
 _FIXED_CAT_RE = re.compile(r'\bFIXED_CAT\s*=\s*"([^"]*)"')
 _FIXED_SUB_RE = re.compile(r'\bFIXED_SUB\s*=\s*"([^"]*)"')
+_PAGE_CAT_RE = re.compile(r'\bPAGE_CAT\s*=\s*"([^"]*)"')
+_PAGE_SUB_RE = re.compile(r'\bPAGE_SUB\s*=\s*"([^"]*)"')
+_LOCK_CAT_RE = re.compile(r'\bLOCK_CAT\s*=\s*"([^"]*)"')
+_LITERAL_CAT_RE = re.compile(r'\.filter\(\s*p\s*=>\s*p\.category\s*===\s*"([^"]*)"')
 GRID_A, GRID_B = '<!-- seo:products-start -->', '<!-- seo:products-end -->'
 _GRID_RE = re.compile(re.escape(GRID_A) + r'.*?' + re.escape(GRID_B), re.S)
 BLOG_LIST_A, BLOG_LIST_B = '<!-- seo:blog-list-start -->', '<!-- seo:blog-list-end -->'
 _BLOG_LIST_RE = re.compile(re.escape(BLOG_LIST_A) + r'.*?' + re.escape(BLOG_LIST_B), re.S)
 
+NOT_CATALOGUE_PAGES = {'Gifting.html'}
 
-def _page_scope(source):
-    m_cat = _FIXED_CAT_RE.search(source)
-    m_sub = _FIXED_SUB_RE.search(source)
-    return (m_cat.group(1) if m_cat else None), (m_sub.group(1) if m_sub else None)
+
+def _page_scope(name, source):
+    if name in NOT_CATALOGUE_PAGES:
+        return False, None
+    m = _FIXED_CAT_RE.search(source)
+    if m:
+        m_sub = _FIXED_SUB_RE.search(source)
+        return m.group(1), (m_sub.group(1) if m_sub else None)
+    m = _PAGE_CAT_RE.search(source)
+    if m:
+        m_sub = _PAGE_SUB_RE.search(source)
+        return m.group(1), (m_sub.group(1) if m_sub else None)
+    m = _LOCK_CAT_RE.search(source)
+    if m:
+        return m.group(1), None
+    m = _LITERAL_CAT_RE.search(source)
+    if m:
+        return m.group(1), None
+    return None, None
 
 
 def _product_link(e, row):
@@ -682,9 +707,12 @@ def bake_category_products(report, entries, pages):
         source = read(path)
         if GRID_A not in source:
             continue
-        cat, sub = _page_scope(source)
-        scoped = [e for e in entries
-                  if (not cat or e.get('category') == cat) and (not sub or e.get('subcategory') == sub)]
+        cat, sub = _page_scope(name, source)
+        if cat is False:
+            scoped = []
+        else:
+            scoped = [e for e in entries
+                      if (not cat or e.get('category') == cat) and (not sub or e.get('subcategory') == sub)]
         links = ''.join(_product_link(e, pages[e['id']]) for e in scoped if e['id'] in pages)
         block = GRID_A + links + GRID_B
         out = _GRID_RE.sub(lambda _m: block, source, count=1)
