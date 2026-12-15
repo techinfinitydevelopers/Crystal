@@ -114,7 +114,7 @@ def article_info(post, st, root):
         '@context': 'https://schema.org', '@type': 'BreadcrumbList',
         'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': abs_url(st, '/')},
-            {'@type': 'ListItem', 'position': 2, 'name': 'Knowledge Centre', 'item': abs_url(st, '/Blog')},
+            {'@type': 'ListItem', 'position': 2, 'name': 'Knowledge Centre', 'item': abs_url(st, '/blog')},
             {'@type': 'ListItem', 'position': 3, 'name': post['title'], 'item': abs_url(st, path)},
         ],
     }

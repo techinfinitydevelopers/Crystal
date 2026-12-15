@@ -127,7 +127,7 @@ class SeoMeta(models.Model):
         two spellings compete as duplicates of each other.
         """
         name = self.page[:-5] if self.page.lower().endswith('.html') else self.page
-        return '/' if name.lower() in ('index', 'home') else '/' + name
+        return '/' if name.lower() in ('index', 'home') else '/' + name.lower()
 
     @property
     def effective_title(self):

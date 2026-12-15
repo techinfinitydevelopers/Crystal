@@ -209,7 +209,7 @@ def static_jsonld(row, st, root):
     if parent:
         prow = SeoMeta.objects.filter(page=parent).first()
         trail.append((prow.label if prow else parent.replace('.html', ''),
-                      prow.url_path if prow else '/' + parent[:-5]))
+                      prow.url_path if prow else '/' + parent[:-5].lower()))
     trail.append((row.label or name[:-5], row.url_path))
     docs.append(breadcrumb(st, trail))
     return docs
@@ -389,10 +389,10 @@ def product_info(e, row, st, root, with_code=False):
     desc = product_description(e, brand_name)
     name = e.get('name') or ''
     hero = asset_url(st, e.get('hero')) or og_image_for(st, None, root)
-    trail = [('Home', '/'), ('Products', '/All-Products')]
+    trail = [('Home', '/'), ('Products', '/all-products')]
     bp = defaults.BRAND_PAGE_FOR.get(brand_slug)
     if bp:
-        trail.append((brand_name, '/' + bp[:-5]))
+        trail.append((brand_name, '/' + bp[:-5].lower()))
     trail.append((name, row.path))
     intro = (e.get('highlight') or e.get('description') or '')
     import html as _h

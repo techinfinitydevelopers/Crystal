@@ -70,6 +70,15 @@ SEO_AUTOBAKE=0 "$VENV/bin/python" manage.py apply_seo | tail -4 || echo "   SEO 
 chown -R www-data:www-data "$APP"
 find "$APP" -type d -exec chmod 2775 {} +
 
+say "Nginx lowercase-URL maps"
+# Which page is which file, and which old Product.html?p=<id> is which
+# product -- regenerated from the page registry and the database on every
+# deploy, so a new page or a renamed product stays covered. Not fatal: a
+# failure here leaves the previous maps in place (see deploy/install-lowercase-redirects.sh).
+"$VENV/bin/python" manage.py gen_nginx_lowercase --out /etc/nginx/conf.d/crystal-lowercase-maps.conf \
+  && nginx -t && systemctl reload nginx \
+  || echo "   maps refresh failed - the previous maps are still in place"
+
 say "Static files"
 "$VENV/bin/python" manage.py collectstatic --no-input | tail -1
 chown -R www-data:www-data "$BACKEND/staticfiles"
