@@ -23,6 +23,8 @@ site's other nginx snippets are: backed up, tested, rolled back on failure.
 """
 from pathlib import Path
 
+import re
+
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
@@ -49,9 +51,14 @@ class Command(BaseCommand):
                 continue
             seen_lc.add(lc)
             lc_path = '/' + lc
+            # nginx map matches plain literal keys case-insensitively (it was
+            # built for Host headers), so a bare "/Cookware" key would also
+            # swallow the already-correct "/cookware" and redirect it to
+            # itself forever. A case-sensitive regex key (~ prefix, not the
+            # case-insensitive ~*) is the only way to tell them apart.
             if bare != lc:
-                redirect_lines.append('    /%s %s;' % (bare, lc_path))
-            redirect_lines.append('    /%s.html %s;' % (bare, lc_path))
+                redirect_lines.append('    ~^/%s$ %s;' % (re.escape(bare), lc_path))
+            redirect_lines.append('    ~^/%s\\.html$ %s;' % (re.escape(bare), lc_path))
             file_lines.append('    %s %s;' % (lc_path, name))
 
         from seo.models import ProductPage
