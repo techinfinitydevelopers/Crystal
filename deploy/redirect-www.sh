@@ -38,14 +38,17 @@ fi
 [ -f "$CONF" ] && cp "$CONF" "$CONF.bak-$(date +%Y%m%d-%H%M%S)"
 cat > "$CONF" <<EOT
 # www -> apex, one address per page. (deploy/redirect-www.sh)
-# \$lc_redirect (crystal-lowercase-maps.conf, http-level so it is visible
-# here too) folds the old-case/.html lowercase fix into the same hop: a
-# mixed-case www address goes straight to the lowercase apex address, not
-# www-to-apex-then-lowercase as two redirects.
+# \$lc_redirect / \$product_redirect_slug (crystal-lowercase-maps.conf,
+# http-level so they are visible here too) fold the lowercase-URL fix and the
+# old Product.html?p=/Article.html?id= fix into the same hop: a mixed-case,
+# or old-product-link, www address goes straight to its real apex address,
+# never www-to-apex-then-a-second-redirect.
 server {
     listen 80;
     listen [::]:80;
     server_name $WWW;
+    if (\$product_redirect_slug) { return 301 https://$HOST/products/\$product_redirect_slug; }
+    if (\$request_uri ~ "^/Article\.html\?id=") { return 301 https://$HOST/blog/\$arg_id; }
     if (\$lc_redirect) { return 301 https://$HOST\$lc_redirect; }
     return 301 https://$HOST\$request_uri;
 }
@@ -55,6 +58,8 @@ server {
     server_name $WWW;
     ssl_certificate     $LIVE/fullchain.pem;
     ssl_certificate_key $LIVE/privkey.pem;
+    if (\$product_redirect_slug) { return 301 https://$HOST/products/\$product_redirect_slug; }
+    if (\$request_uri ~ "^/Article\.html\?id=") { return 301 https://$HOST/blog/\$arg_id; }
     if (\$lc_redirect) { return 301 https://$HOST\$lc_redirect; }
     return 301 https://$HOST\$request_uri;
 }
