@@ -38,10 +38,15 @@ fi
 [ -f "$CONF" ] && cp "$CONF" "$CONF.bak-$(date +%Y%m%d-%H%M%S)"
 cat > "$CONF" <<EOT
 # www -> apex, one address per page. (deploy/redirect-www.sh)
+# \$lc_redirect (crystal-lowercase-maps.conf, http-level so it is visible
+# here too) folds the old-case/.html lowercase fix into the same hop: a
+# mixed-case www address goes straight to the lowercase apex address, not
+# www-to-apex-then-lowercase as two redirects.
 server {
     listen 80;
     listen [::]:80;
     server_name $WWW;
+    if (\$lc_redirect) { return 301 https://$HOST\$lc_redirect; }
     return 301 https://$HOST\$request_uri;
 }
 server {
@@ -50,6 +55,7 @@ server {
     server_name $WWW;
     ssl_certificate     $LIVE/fullchain.pem;
     ssl_certificate_key $LIVE/privkey.pem;
+    if (\$lc_redirect) { return 301 https://$HOST\$lc_redirect; }
     return 301 https://$HOST\$request_uri;
 }
 EOT
