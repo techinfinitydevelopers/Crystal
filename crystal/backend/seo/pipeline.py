@@ -373,12 +373,13 @@ def product_jsonld(e, row, st, brand_name, root):
         doc['image'] = images[:6]
     if e.get('category'):
         doc['category'] = str(e['category']).replace('-', ' ').title()
-    if e.get('mrp'):
-        doc['offers'] = {
-            '@type': 'Offer', 'priceCurrency': 'INR', 'price': str(e['mrp']),
-            'availability': 'https://schema.org/InStock', 'url': url,
-            'seller': {'@type': 'Organization', 'name': st.organization_name},
-        }
+    # No `offers` block: Google's structured-data guidelines say to mark up
+    # only what a visitor can actually see on the page, and the frontend never
+    # shows a price (see reference_price_override_gotcha.md) -- a price in the
+    # schema with none on the page is exactly the mismatch that can cost the
+    # rich result or draw a manual action. Product.price itself is untouched:
+    # Merchant Center (seo.management.commands.sync_merchant_center) reads it
+    # directly from the database, not from this JSON-LD.
     return doc
 
 
