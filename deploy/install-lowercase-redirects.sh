@@ -57,6 +57,12 @@ location = /cart { return 301 /; }
 location ~ ^/brand/[0-9]+$ { return 301 /brands; }
 location ~ ^/brand_details/[0-9]+$ { return 301 /brands; }
 location ~ ^/product/[0-9]+(/[0-9]+)?$ { return 301 /all-products; }
+
+# Two products removed from the catalogue (audit sheet item #2): their old
+# addresses still had Google impressions, so 301 to the closest live page
+# rather than leaving them a bare 404.
+location = /products/punch-1800-watt { return 301 /cooktop; }
+location = /products/chhotu-1200-watt-touch-screen-models { return 301 /cooktop; }
 EOF
 
 BACKUP="$CONF.bak-$(date +%Y%m%d-%H%M%S)"

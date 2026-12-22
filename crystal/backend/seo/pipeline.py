@@ -383,7 +383,7 @@ def product_jsonld(e, row, st, brand_name, root):
     return doc
 
 
-def product_info(e, row, st, root, with_code=False):
+def product_info(e, row, st, root, with_code=False, name_clash=False):
     brand_slug = (e.get('brand') or '').lower()
     brand_name = defaults.BRAND_NAMES.get(brand_slug, (e.get('brand') or '').title())
     title = product_title(e, brand_name, with_code)
@@ -397,8 +397,22 @@ def product_info(e, row, st, root, with_code=False):
     trail.append((name, row.path))
     intro = (e.get('highlight') or e.get('description') or '')
     import html as _h
+    # Two products sharing a name (two knives both just "Crystal 20 Cm
+    # Pointed Knife", told apart only by a meta_title someone typed, e.g.
+    # "...Wooden Handle" vs "...Soft Grip Handle") would otherwise get an
+    # identical H1 too (audit item #4: 23 knife URLs). Prefer the already-
+    # distinct meta_title, stripped of its "| Crystal"-style suffix; a name
+    # clash with no meta_title to draw on falls back to the SKU in parens.
+    h1_name = name
+    if name_clash:
+        typed = (e.get('meta_title') or '').strip()
+        typed = re.sub(r'\s*[|\u2014-]\s*%s\s*$' % re.escape(brand_name or 'Crystal'), '', typed, flags=re.I) if typed else typed
+        if typed and typed.lower() != name.lower():
+            h1_name = typed
+        elif e.get('sku') and e['sku'].upper() not in name.upper():
+            h1_name = '%s (%s)' % (name, e['sku'].upper())
     fills = {
-        'pTitle': esc(name),
+        'pTitle': esc(h1_name),
         'pSku': esc('Code: %s' % e['sku'].upper()) if e.get('sku') else '',
         'pIntro': esc(re.sub(r'<[^>]+>', ' ', intro).strip()),
     }
@@ -430,17 +444,30 @@ def bake_products(report, entries=None):
     counts = Counter(product_title(e, defaults.BRAND_NAMES.get((e.get('brand') or '').lower(),
                                                               (e.get('brand') or '').title()))
                      for e in entries)
+    # Separately: which *names* more than one product shares (audit item #4).
+    # A typed meta_title can make two products' <title> unique while their raw
+    # name -- what the H1 is built from -- still collides (two knives both
+    # just called "Crystal 20 Cm Pointed Knife", distinguished only by a
+    # meta_title someone typed, e.g. "...Wooden Handle" vs "...Soft Grip
+    # Handle"). name_clash catches that case too, not just an untitled clash.
+    name_counts = Counter((e.get('name') or '').strip().lower() for e in entries)
     for e in entries:
         row = pages[e['id']]
         try:
             brand = defaults.BRAND_NAMES.get((e.get('brand') or '').lower(), (e.get('brand') or '').title())
             clash = counts[product_title(e, brand)] > 1
-            info, hero, name = product_info(e, row, st, root, with_code=clash)
+            name_clash = name_counts[(e.get('name') or '').strip().lower()] > 1
+            info, hero, name = product_info(e, row, st, root, with_code=clash, name_clash=name_clash)
             body = apply_to_html(template, info, st)
-            # the hero as a real image, so there is a picture before any script runs
+            # the hero as a real image, so there is a picture before any script runs.
+            # alt is set either way (audit item #5): a product with no hero yet
+            # still deserves real alt text on the element once a photo lands on it.
             if e.get('hero'):
                 body = body.replace('<img id="gMain" alt="" />',
                                     '<img id="gMain" src="%s" alt="%s" />' % (esc(e['hero']), esc(name)), 1)
+            else:
+                body = body.replace('<img id="gMain" alt="" />',
+                                    '<img id="gMain" alt="%s" />' % esc(name), 1)
             if GENERATED_MARK not in body:
                 body = body.replace('<head>', '<head>' + chr(10) + GENERATED_MARK, 1)
             report.count(write(out_dir / (row.slug + '.html'), body))
@@ -592,8 +619,12 @@ def write_sitemap(pages, blog_urls, report):
         f = Path(root) / row.page
         if not f.is_file():
             continue
-        mtime = datetime.fromtimestamp(f.stat().st_mtime, tz=dt_timezone.utc)
-        urls.append((abs_url(st, row.url_path), _lastmod(mtime), 'weekly' if row.page == 'index.html' else 'monthly', row.priority))
+        # Not the file's own mtime (audit item #11): apply_seo rewrites every
+        # page's file on most runs regardless of whether that page's content
+        # actually changed, which would make lastmod say "updated today" on
+        # every page, every deploy. row.updated_at only moves when someone
+        # actually edits this page's SEO fields in the dashboard.
+        urls.append((abs_url(st, row.url_path), _lastmod(row.updated_at), 'weekly' if row.page == 'index.html' else 'monthly', row.priority))
     for eid, row in sorted(pages.items(), key=lambda kv: kv[1].slug):
         if row.noindex:
             continue
