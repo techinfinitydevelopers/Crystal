@@ -924,18 +924,40 @@ h1, h2 { overflow-wrap: break-word; }
     <h2 data-split style="margin-top:14px">Frequently asked questions</h2>
   </div>
   <div class="faq-list">
-<h3>Which chopping board material suits an Indian kitchen?</h3>
-<p>Use teak wood for vegetables, fruit and bread, stainless steel for heavy daily cutting, and plastic when you want a light board that is quick to wash. Many homes keep one wooden and one plastic board.</p>
-<h3>Is a teak wood chopping board good for daily use?</h3>
-<p>Yes. Teak is a dense, seasoned wood that is gentle on knife edges. Wash it by hand, dry it standing up, and oil it now and then to keep it in good condition.</p>
-<h3>What is a chop and organise board?</h3>
-<p>It is a teak wood chopping board with built-in compartments to hold chopped ingredients. Crystal makes it in a Medium size with 3 compartments and an XL size with 7.</p>
-<h3>How do I remove smells from a chopping board?</h3>
-<p>Rub the board with lemon and coarse salt, leave it for a few minutes, then rinse and dry it fully. Do this after cutting onion, garlic or fish.</p>
-<h3>How do I put together a chopping boards set?</h3>
-<p>Pick boards in two or three sizes, such as the Crystal Chopping Board in Small, Medium and Big, so you have one for quick jobs and one for large batches.</p>
+    <details class="faq-item" open>
+      <summary><span>Which chopping board material suits an Indian kitchen?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Use teak wood for vegetables, fruit and bread, stainless steel for heavy daily cutting, and plastic when you want a light board that is quick to wash. Many homes keep one wooden and one plastic board.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>Is a teak wood chopping board good for daily use?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Yes. Teak is a dense, seasoned wood that is gentle on knife edges. Wash it by hand, dry it standing up, and oil it now and then to keep it in good condition.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>What is a chop and organise board?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>It is a teak wood chopping board with built-in compartments to hold chopped ingredients. Crystal makes it in a Medium size with 3 compartments and an XL size with 7.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>How do I remove smells from a chopping board?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Rub the board with lemon and coarse salt, leave it for a few minutes, then rinse and dry it fully. Do this after cutting onion, garlic or fish.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>How do I put together a chopping boards set?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Pick boards in two or three sizes, such as the Crystal Chopping Board in Small, Medium and Big, so you have one for quick jobs and one for large batches.</p></div>
+    </details>
   </div>
 </section>
+<style id="faq-accordion-style">
+  #faq .faq-list{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+  #faq .faq-item{background:var(--cream);border-radius:16px;overflow:hidden;border:1px solid var(--line);transition:background .25s}
+  #faq .faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;font-family:var(--head);font-weight:700;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+  #faq .faq-item summary::-webkit-details-marker{display:none}
+  #faq .faq-item summary::marker{content:""}
+  #faq .faq-item summary .faq-chev{flex-shrink:0;color:var(--red);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  #faq .faq-item[open]{background:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,0.25)}
+  #faq .faq-item[open] summary .faq-chev{transform:rotate(180deg)}
+  #faq .faq-a{padding:0 24px 22px;color:var(--muted);font-size:14.5px;line-height:1.65}
+  #faq .faq-a p{margin:0}
+</style>
 <!-- seo:category-faq-end -->
 <footer class="sec-dark" id="footer">
   <div class="wrap">

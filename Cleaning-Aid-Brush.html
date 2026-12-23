@@ -922,18 +922,40 @@ h1, h2 { overflow-wrap: break-word; }
     <h2 data-split style="margin-top:14px">Frequently asked questions</h2>
   </div>
   <div class="faq-list">
-<h3>What is a twin side toilet brush?</h3>
-<p>A twin side toilet brush has bristles on two sides of its head, so it cleans the bowl and the area under the rim in fewer strokes.</p>
-<h3>Why buy a toilet brush with a holder?</h3>
-<p>A holder keeps the wet brush upright and off the floor, which is neater and more hygienic, and lets the brush dry between uses.</p>
-<h3>What is a cloth brush used for?</h3>
-<p>A cloth brush scrubs stains from collars, cuffs and heavy fabrics during hand washing. SparkMate makes easy-grip, iron-shaped and oval cloth brushes.</p>
-<h3>Which brush is best for bathroom tiles?</h3>
-<p>A floor and tile brush with stiff bristles scrubs grout lines and textured tiles. A brush with an abrasive scrubber side helps with tough stains.</p>
-<h3>How do I clean a bottle with a narrow neck?</h3>
-<p>Use a bottle brush with a long handle and soapy water, twisting it inside the bottle to reach the bottom and the shoulders, then rinse well.</p>
+    <details class="faq-item" open>
+      <summary><span>What is a twin side toilet brush?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A twin side toilet brush has bristles on two sides of its head, so it cleans the bowl and the area under the rim in fewer strokes.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>Why buy a toilet brush with a holder?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A holder keeps the wet brush upright and off the floor, which is neater and more hygienic, and lets the brush dry between uses.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>What is a cloth brush used for?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A cloth brush scrubs stains from collars, cuffs and heavy fabrics during hand washing. SparkMate makes easy-grip, iron-shaped and oval cloth brushes.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>Which brush is best for bathroom tiles?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A floor and tile brush with stiff bristles scrubs grout lines and textured tiles. A brush with an abrasive scrubber side helps with tough stains.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>How do I clean a bottle with a narrow neck?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Use a bottle brush with a long handle and soapy water, twisting it inside the bottle to reach the bottom and the shoulders, then rinse well.</p></div>
+    </details>
   </div>
 </section>
+<style id="faq-accordion-style">
+  #faq .faq-list{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+  #faq .faq-item{background:var(--cream);border-radius:16px;overflow:hidden;border:1px solid var(--line);transition:background .25s}
+  #faq .faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;font-family:var(--head);font-weight:700;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+  #faq .faq-item summary::-webkit-details-marker{display:none}
+  #faq .faq-item summary::marker{content:""}
+  #faq .faq-item summary .faq-chev{flex-shrink:0;color:var(--red);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  #faq .faq-item[open]{background:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,0.25)}
+  #faq .faq-item[open] summary .faq-chev{transform:rotate(180deg)}
+  #faq .faq-a{padding:0 24px 22px;color:var(--muted);font-size:14.5px;line-height:1.65}
+  #faq .faq-a p{margin:0}
+</style>
 <!-- seo:category-faq-end -->
 <footer class="sec-dark" id="footer">
   <div class="wrap">

@@ -924,18 +924,40 @@ h1, h2 { overflow-wrap: break-word; }
     <h2 data-split style="margin-top:14px">Frequently asked questions</h2>
   </div>
   <div class="faq-list">
-<h3>Which are the best kitchen trolleys in India for small kitchens?</h3>
-<p>Look for a compact trolley on wheels that fits beside a counter or under a slab. A shelf trolley adds storage, and a cylinder trolley frees the floor around the gas cylinder.</p>
-<h3>What is a cylinder trolley?</h3>
-<p>A cylinder trolley is a base on castor wheels that holds an LPG cylinder, so you can roll it out to clean the floor or change the cylinder without dragging it.</p>
-<h3>Can I use a plastic trolley outside the kitchen?</h3>
-<p>Yes. The Crystal Plastic Trolley also works as rolling storage in the bathroom, bedroom, balcony or office.</p>
-<h3>Will a trolley scratch my kitchen floor?</h3>
-<p>Nylon wheels roll smoothly on tiles and stone. Keep the wheels free of dust and grit, which is what usually leaves marks.</p>
-<h3>How much space does a kitchen trolley need?</h3>
-<p>Measure the gap where it will stand, leaving a little room to roll it in and out. Narrow gaps beside the fridge or counter are common spots for shelf trolleys.</p>
+    <details class="faq-item" open>
+      <summary><span>Which are the best kitchen trolleys in India for small kitchens?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Look for a compact trolley on wheels that fits beside a counter or under a slab. A shelf trolley adds storage, and a cylinder trolley frees the floor around the gas cylinder.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>What is a cylinder trolley?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A cylinder trolley is a base on castor wheels that holds an LPG cylinder, so you can roll it out to clean the floor or change the cylinder without dragging it.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>Can I use a plastic trolley outside the kitchen?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Yes. The Crystal Plastic Trolley also works as rolling storage in the bathroom, bedroom, balcony or office.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>Will a trolley scratch my kitchen floor?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Nylon wheels roll smoothly on tiles and stone. Keep the wheels free of dust and grit, which is what usually leaves marks.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>How much space does a kitchen trolley need?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Measure the gap where it will stand, leaving a little room to roll it in and out. Narrow gaps beside the fridge or counter are common spots for shelf trolleys.</p></div>
+    </details>
   </div>
 </section>
+<style id="faq-accordion-style">
+  #faq .faq-list{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+  #faq .faq-item{background:var(--cream);border-radius:16px;overflow:hidden;border:1px solid var(--line);transition:background .25s}
+  #faq .faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;font-family:var(--head);font-weight:700;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+  #faq .faq-item summary::-webkit-details-marker{display:none}
+  #faq .faq-item summary::marker{content:""}
+  #faq .faq-item summary .faq-chev{flex-shrink:0;color:var(--red);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  #faq .faq-item[open]{background:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,0.25)}
+  #faq .faq-item[open] summary .faq-chev{transform:rotate(180deg)}
+  #faq .faq-a{padding:0 24px 22px;color:var(--muted);font-size:14.5px;line-height:1.65}
+  #faq .faq-a p{margin:0}
+</style>
 <!-- seo:category-faq-end -->
 <footer class="sec-dark" id="footer">
   <div class="wrap">

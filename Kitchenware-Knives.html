@@ -925,18 +925,40 @@ h1, h2 { overflow-wrap: break-word; }
     <h2 data-split style="margin-top:14px">Frequently asked questions</h2>
   </div>
   <div class="faq-list">
-<h3>Which knives should a basic knives set include?</h3>
-<p>A basic set needs a chef or all-purpose knife for chopping, a paring or vegetable knife for small cuts, and a serrated knife for bread and tomatoes. The Crystal 3 Pc and 5 Pcs knife sets cover these jobs.</p>
-<h3>What is AISI 420 stainless steel?</h3>
-<p>AISI 420 is a grade of stainless steel widely used for kitchen knives. It can be hardened to hold a sharp edge and resists rust with proper care.</p>
-<h3>Which knife is best for cutting vegetables in an Indian kitchen?</h3>
-<p>A 20 to 23 cm vegetable or all-purpose knife handles most daily chopping. For onions and herbs, a chopping knife with a wider blade gives more control.</p>
-<h3>What is a serrated knife used for?</h3>
-<p>A serrated knife has a toothed edge that cuts through soft or crusty foods without squashing them, such as bread, tomatoes and cakes.</p>
-<h3>How do I keep kitchen knives sharp for longer?</h3>
-<p>Cut on a wooden or plastic board, not on steel or stone. Wash and dry knives by hand soon after use, and sharpen them regularly with a knife sharpener.</p>
+    <details class="faq-item" open>
+      <summary><span>Which knives should a basic knives set include?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A basic set needs a chef or all-purpose knife for chopping, a paring or vegetable knife for small cuts, and a serrated knife for bread and tomatoes. The Crystal 3 Pc and 5 Pcs knife sets cover these jobs.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>What is AISI 420 stainless steel?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>AISI 420 is a grade of stainless steel widely used for kitchen knives. It can be hardened to hold a sharp edge and resists rust with proper care.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>Which knife is best for cutting vegetables in an Indian kitchen?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A 20 to 23 cm vegetable or all-purpose knife handles most daily chopping. For onions and herbs, a chopping knife with a wider blade gives more control.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>What is a serrated knife used for?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>A serrated knife has a toothed edge that cuts through soft or crusty foods without squashing them, such as bread, tomatoes and cakes.</p></div>
+    </details>
+    <details class="faq-item">
+      <summary><span>How do I keep kitchen knives sharp for longer?</span><svg class="faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div class="faq-a"><p>Cut on a wooden or plastic board, not on steel or stone. Wash and dry knives by hand soon after use, and sharpen them regularly with a knife sharpener.</p></div>
+    </details>
   </div>
 </section>
+<style id="faq-accordion-style">
+  #faq .faq-list{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+  #faq .faq-item{background:var(--cream);border-radius:16px;overflow:hidden;border:1px solid var(--line);transition:background .25s}
+  #faq .faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;font-family:var(--head);font-weight:700;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+  #faq .faq-item summary::-webkit-details-marker{display:none}
+  #faq .faq-item summary::marker{content:""}
+  #faq .faq-item summary .faq-chev{flex-shrink:0;color:var(--red);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  #faq .faq-item[open]{background:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,0.25)}
+  #faq .faq-item[open] summary .faq-chev{transform:rotate(180deg)}
+  #faq .faq-a{padding:0 24px 22px;color:var(--muted);font-size:14.5px;line-height:1.65}
+  #faq .faq-a p{margin:0}
+</style>
 <!-- seo:category-faq-end -->
 <footer class="sec-dark" id="footer">
   <div class="wrap">
