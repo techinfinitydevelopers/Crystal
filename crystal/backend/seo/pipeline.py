@@ -176,7 +176,18 @@ def organization(st, root):
     org = {
         '@context': 'https://schema.org', '@type': 'Organization',
         'name': st.organization_name, 'url': abs_url(st, '/'),
-        'logo': abs_url(st, '/favicon.svg'),
+        # The real logo file (audit item #9), not the favicon -- a favicon is
+        # a tiny app icon, not what Organization.logo is meant to carry.
+        'logo': abs_url(st, '/logo.png'),
+        # Both addresses (audit item #9), word for word from Contact.html.
+        'address': [
+            {'@type': 'PostalAddress', 'streetAddress': 'G.I.D.C Metoda',
+             'addressLocality': 'Rajkot', 'postalCode': '360021',
+             'addressRegion': 'Gujarat', 'addressCountry': 'IN'},
+            {'@type': 'PostalAddress', 'streetAddress': 'Sahar Plaza, Andheri (East)',
+             'addressLocality': 'Mumbai', 'postalCode': '400059',
+             'addressRegion': 'Maharashtra', 'addressCountry': 'IN'},
+        ],
     }
     same = [u.strip() for u in (st.social_profiles or '').splitlines() if u.strip()]
     if same:
@@ -198,7 +209,7 @@ def static_jsonld(row, st, root):
     if name == 'index.html':
         docs.append(organization(st, root))
         docs.append({'@context': 'https://schema.org', '@type': 'WebSite',
-                     'name': 'CRYSTAL', 'url': abs_url(st, '/')})
+                     'name': 'Crystal Kitchenware', 'url': abs_url(st, '/')})
         return docs
     if name in defaults.NOINDEX:
         return docs
